@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html class="dark" lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Lista de Asistencia - {{ course.name if course else '' }}</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/imgs/Leon1.png') }}" />
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#39E079",
+                        "background-light": "#f6f8f7",
+                        "background-dark": "#0A1A11",
+                        "forest": "#122017"
+                    },
+                    fontFamily: {
+                        display: "Lexend",
+                        sans: "Lexend"
+                    }
+                }
+            }
+        };
+    </script>
+    <style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply font-display bg-background-dark text-gray-200;
+            }
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .custom-checkbox {
+            @apply appearance-none w-5 h-5 rounded border-2 border-gray-600 bg-transparent checked:bg-primary checked:border-primary cursor-pointer transition-all relative;
+        }
+        @layer components {
+            .avatar-initial { @apply w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary text-xs font-bold }
+        }
+        @media print { .no-print, nav, button { display:none !important } body { background:white !important; color:black !important } .bg-forest, .bg-background-dark { background:white !important } table { border-collapse:collapse; width:100% } th, td { border:1px solid #ddd; color:black !important } }
+    </style>
+</head>
+
+<body class="font-display">
+    <div class="flex min-h-screen">
+        <aside
+            class="w-20 lg:w-64 flex-shrink-0 bg-forest border-r border-white/5 flex flex-col transition-all duration-300">
+            <div class="p-4 border-b border-white/5">
+                <div class="flex items-center gap-3 justify-center lg:justify-start">
+                    <div class="size-10 rounded-full bg-primary/20 flex items-center justify-center text-primary text-sm font-bold border-2 border-primary/20">
+                        {{ profesor.primer_nombre[0] if profesor and profesor.primer_nombre else 'P' }}{{ profesor.primer_apellido[0] if profesor and profesor.primer_apellido else 'P' }}
+                    </div>
+                    <div class="hidden lg:flex flex-col">
+                        <h1 class="text-white text-base font-medium leading-normal">{{ profesor.primer_nombre if profesor and profesor.primer_nombre else 'Profesor' }} {{ profesor.primer_apellido if profesor and profesor.primer_apellido else '' }}</h1>
+                        <p class="text-primary text-xs font-normal leading-normal">{{ profesor.career if profesor and profesor.career else 'Facultad' }}</p>
+                    </div>
+                </div>
+            </div>
+            <nav class="flex-1 px-2 py-4 space-y-1">
+                <a class="flex items-center gap-3 px-3 py-2 rounded-lg bg-primary/10 text-primary" href="#">
+                    <span class="material-symbols-outlined fill">group</span>
+                    <span class="hidden lg:inline text-sm font-medium">Asistencia</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2 text-gray-400 hover:bg-white/5 rounded-lg" href="{{ url_for('front.dashboard') }}">
+                    <span class="material-symbols-outlined">calendar_month</span>
+                    <span class="hidden lg:inline text-sm font-medium">Mi Horario</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2 text-gray-400 hover:bg-white/5 rounded-lg relative" href="{{ url_for('front.ver_justificativos', course_id=course.id) }}">
+                    <span class="material-symbols-outlined">description</span>
+                    <span class="hidden lg:inline text-sm font-medium">Justificativos</span>
+                    {% if justificativos_pendientes %}
+                    <span class="absolute top-2 right-2 w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></span>
+                    {% endif %}
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2 text-gray-400 hover:bg-white/5 rounded-lg" href="{{ url_for('front.ver_historial', course_id=course.id) }}">
+                    <span class="material-symbols-outlined">history</span>
+                    <span class="hidden lg:inline text-sm font-medium">Historial</span>
+                </a>
+            </nav>
+            <div class="px-2 py-4 mt-auto border-t border-white/5">
+                <a class="flex items-center gap-3 px-3 py-2 text-gray-400 hover:bg-white/5 rounded-lg" href="#">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="hidden lg:inline text-sm font-medium">Configuración</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2 text-red-400 hover:bg-red-900/10 rounded-lg mt-1" href="{{ url_for('auth.logout') }}">
+                    <span class="material-symbols-outlined">logout</span>
+                    <span class="hidden lg:inline text-sm font-medium">Cerrar Sesión</span>
+                </a>
+            </div>
+        </aside>
+        <main class="flex-1 p-4 lg:p-8 overflow-y-auto bg-background-dark">
+            <div class="max-w-7xl mx-auto h-full flex flex-col">
+                <header class="flex flex-wrap justify-between items-end gap-4 mb-8">
+                    <div>
+                        <h2 class="text-xs font-semibold text-primary uppercase tracking-[0.2em] mb-1">Curso Actual</h2>
+                        <h1 class="text-3xl font-bold text-white tracking-tight">{{ course.name if course else 'Curso' }}</h1>
+                        <p class="text-gray-400 text-sm mt-1">{{ course.day if course and course.day else '' }} • {{ course.start_time if course else '' }} - {{ course.end_time if course else '' }}</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="flex flex-col items-end">
+                            <button onclick="guardarAsistenciaManual({{ course.id if course else 0 }})"
+                                class="bg-primary text-background-dark px-6 py-2 rounded-full font-bold text-sm hover:brightness-110 transition-all flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[20px]">save</span>
+                                Guardar Asistencia
+                            </button>
+                        </div>
+                    </div>
+                </header>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-forest border border-white/5 p-4 rounded-xl flex items-center gap-4">
+                        <div class="size-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined">groups</span>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-gray-500 uppercase font-bold tracking-wider">Total Alumnos</p>
+                            <p class="text-xl font-bold text-white">{{ alumnos|length }}</p>
+                        </div>
+                    </div>
+                    <div class="bg-forest border border-white/5 p-4 rounded-xl flex items-center gap-4">
+                        <div class="size-10 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-400">
+                            <span class="material-symbols-outlined">how_to_reg</span>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-gray-500 uppercase font-bold tracking-wider">Presentes</p>
+                            <p class="text-xl font-bold text-white">{{ alumnos|selectattr('estado_actual', 'equalto', 'Presente')|list|length }}</p>
+                        </div>
+                    </div>
+                    <div class="bg-forest border border-white/5 p-4 rounded-xl flex items-center gap-4">
+                        <div class="size-10 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-400">
+                            <span class="material-symbols-outlined">error</span>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-gray-500 uppercase font-bold tracking-wider">Justificados</p>
+                            <p class="text-xl font-bold text-white">{{ alumnos|selectattr('estado_actual', 'equalto', 'Justificado')|list|length }}</p>
+                        </div>
+                    </div>
+                    <div class="bg-forest border border-white/5 p-4 rounded-xl flex items-center gap-4">
+                        <div class="size-10 rounded-full bg-red-500/10 flex items-center justify-center text-red-400">
+                            <span class="material-symbols-outlined">person_off</span>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-gray-500 uppercase font-bold tracking-wider">Inasistentes</p>
+                            <p class="text-xl font-bold text-white">{{ alumnos|selectattr('estado_actual', 'equalto', 'Ausente')|list|length }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="section-justificativos" class="mb-8 {% if not justificativos_pendientes %}hidden{% endif %}">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="material-symbols-outlined text-yellow-500">pending_actions</span>
+                        <h2 class="text-lg font-bold text-white">Justificativos Pendientes</h2>
+                    </div>
+                    
+                    <div class="grid gap-4 md:grid-cols-2">
+                        {% for j in justificativos_pendientes %}
+                        <div id="justificativo-{{ j.id }}" class="bg-[#121C1F] border border-white/5 p-4 rounded-2xl flex flex-col gap-3">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-white font-bold text-sm">{{ j.usuario.primer_nombre }} {{ j.usuario.primer_apellido }}</h3>
+                                    <p class="text-[10px] text-gray-400 uppercase tracking-wider">{{ j.fecha_clase }}</p>
+                                </div>
+                                <span class="px-2 py-1 rounded-md bg-yellow-500/10 text-yellow-500 text-[9px] font-bold uppercase">Pendiente</span>
+                            </div>
+                            
+                            <p class="text-xs text-gray-300 italic">"{{ j.motivo }}"</p>
+                            
+                            <div class="flex items-center gap-2 mt-2">
+                                <a href="{{ url_for('front.ver_archivo', filename=j.archivo_nombre) }}" target="_blank" class="flex-1 py-2 rounded-xl bg-white/5 text-white text-[11px] font-medium hover:bg-white/10 transition-all flex items-center justify-center gap-2">
+                                    <span class="material-symbols-outlined text-sm">visibility</span> Ver Documento
+                                </a>
+                                <button onclick="resolverJustificativo({{ j.id }}, {{ j.user_id }}, 'Aceptado')" class="p-2 rounded-xl bg-primary text-background-dark hover:brightness-110 transition-all">
+                                    <span class="material-symbols-outlined text-sm">check</span>
+                                </button>
+                                <button onclick="resolverJustificativo({{ j.id }}, {{ j.user_id }}, 'Rechazado')" class="p-2 rounded-xl bg-red-500 text-white hover:brightness-110 transition-all">
+                                    <span class="material-symbols-outlined text-sm">close</span>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="bg-forest border border-white/5 rounded-2xl overflow-hidden shadow-2xl">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-white/5 bg-white/5">
+                                    <th class="py-4 px-6 w-12 text-xs font-bold uppercase tracking-widest text-gray-400">#</th>
+                                    <th class="py-4 px-6 w-16">
+                                        <input id="select-all" class="custom-checkbox" type="checkbox" />
+                                    </th>
+                                    <th class="py-4 px-6 text-xs font-bold uppercase tracking-widest text-gray-400">Alumno</th>
+                                    <th class="py-4 px-6 text-xs font-bold uppercase tracking-widest text-gray-400 text-center">Estado de Asistencia</th>
+                                    <th class="py-4 px-6 text-xs font-bold uppercase tracking-widest text-gray-400 text-right">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5" id="tabla-alumnos">
+                                {% for alumno in alumnos %}
+                                <tr class="hover:bg-white/[0.02] transition-colors group alumno-row" data-user-id="{{ alumno.id }}" style="display: none;">
+                                    <td class="py-4 px-6">
+                                        <span class="text-gray-500 font-mono text-sm">{{ loop.index }}</span>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <input class="custom-checkbox alumno-check" type="checkbox" data-user-id="{{ alumno.id }}" {% if alumno.estado_actual == 'Presente' %}checked{% endif %} onchange="actualizarBotonesUI(this)" />
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center gap-3">
+                                            <div class="avatar-initial">{{ alumno.inicial }}</div>
+                                            <div>
+                                                <p class="font-medium text-white">{{ alumno.nombre_completo }}</p>
+                                                <p class="text-xs text-gray-500">ID: {{ alumno.cedula }}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex justify-center gap-6 status-buttons">
+                                            <button type="button" onclick="setEstado(this, 'Presente')" class="btn-presente flex flex-col items-center gap-1 transition-all {% if alumno.estado_actual != 'Presente' %}opacity-20{% endif %}">
+                                                <span class="material-symbols-outlined fill text-primary text-[28px]">check_circle</span>
+                                                <span class="text-[10px] font-bold text-primary uppercase">Presente</span>
+                                            </button>
+                                            
+                                            <button type="button" onclick="setEstado(this, 'Justificado')" class="btn-justificado flex flex-col items-center gap-1 transition-all {% if alumno.estado_actual != 'Justificado' %}opacity-20{% endif %}">
+                                                <span class="material-symbols-outlined text-yellow-500 text-[28px]">error</span>
+                                                <span class="text-[10px] font-bold text-yellow-500 uppercase">Justificado</span>
+                                            </button>
+                                            
+                                            <button type="button" onclick="setEstado(this, 'Ausente')" class="btn-ausente flex flex-col items-center gap-1 transition-all {% if alumno.estado_actual != 'Ausente' %}opacity-20{% endif %}">
+                                                <span class="material-symbols-outlined text-red-500 text-[28px]">cancel</span>
+                                                <span class="text-[10px] font-bold text-red-500 uppercase">Inasistente</span>
+                                            </button>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6 text-right">
+                                        <span class="badge-status text-[10px] px-2 py-1 rounded bg-white/10">{{ alumno.estado_actual }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="p-4 bg-white/5 border-t border-white/5 flex items-center justify-between">
+                        <p class="text-xs text-gray-500">Mostrando <span id="showing-range" class="text-white font-bold">1-10</span> de <span class="text-white font-bold">{{ alumnos|length }}</span> alumnos</p>
+                        <div class="flex gap-2">
+                            <button id="btn-prev" onclick="cambiarPagina(-1)" class="p-1 rounded bg-white/5 text-gray-400 hover:text-white disabled:opacity-30 transition-all" disabled>
+                                <span class="material-symbols-outlined">chevron_left</span>
+                            </button>
+                            <button id="btn-next" onclick="cambiarPagina(1)" class="p-1 rounded bg-white/5 text-gray-400 hover:text-white transition-all">
+                                <span class="material-symbols-outlined">chevron_right</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-6 bg-forest border border-white/5 rounded-2xl p-6">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="material-symbols-outlined text-primary">history</span>
+                        <h2 class="text-lg font-bold text-white">Registro de Cambios</h2>
+                    </div>
+                    
+                    {% if logs %}
+                    <div class="space-y-2 max-h-64 overflow-y-auto">
+                        {% for log in logs %}
+                        <div class="bg-white/5 rounded-lg p-3 flex items-start gap-3">
+                            <div class="size-8 rounded-full bg-primary/20 flex items-center justify-center text-primary text-xs font-bold flex-shrink-0">
+                                {{ log.modificador.primer_nombre[0] if log.modificador.primer_nombre else 'U' }}{{ log.modificador.primer_apellido[0] if log.modificador.primer_apellido else 'U' }}
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-white text-sm">
+                                    <span class="font-bold">{{ log.modificador.primer_nombre }} {{ log.modificador.primer_apellido }}</span>
+                                    {% if log.modificador.role == 'teacher' %}
+                                    <span class="text-xs text-primary">(Profesor)</span>
+                                    {% elif log.modificador.es_comandante %}
+                                    <span class="text-xs text-yellow-500">(Comandante)</span>
+                                    {% endif %}
+                                </p>
+                                <p class="text-gray-300 text-xs mt-1">{{ log.accion }}</p>
+                                <p class="text-xs text-gray-500 mt-1">{{ log.hora.strftime('%I:%M %p') }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-gray-500 text-sm text-center py-4">No hay cambios registrados hoy</p>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+    let paginaActual = 1;
+    const alumnosPorPagina = 10;
+    let totalAlumnos = 0;
+    
+    function mostrarPagina(pagina) {
+        const rows = document.querySelectorAll('.alumno-row');
+        totalAlumnos = rows.length;
+        const totalPaginas = Math.ceil(totalAlumnos / alumnosPorPagina);
+        
+        if (pagina < 1) pagina = 1;
+        if (pagina > totalPaginas) pagina = totalPaginas;
+        paginaActual = pagina;
+        
+        const inicio = (pagina - 1) * alumnosPorPagina;
+        const fin = inicio + alumnosPorPagina;
+        
+        rows.forEach((row, index) => {
+            row.style.display = (index >= inicio && index < fin) ? '' : 'none';
+        });
+        
+        const showingRange = document.getElementById('showing-range');
+        if (showingRange) {
+            const mostrandoInicio = totalAlumnos > 0 ? inicio + 1 : 0;
+            const mostrandoFin = Math.min(fin, totalAlumnos);
+            showingRange.textContent = `${mostrandoInicio}-${mostrandoFin}`;
+        }
+        
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        if (btnPrev) btnPrev.disabled = (pagina === 1);
+        if (btnNext) btnNext.disabled = (pagina === totalPaginas || totalAlumnos === 0);
+    }
+    
+    function cambiarPagina(direccion) {
+        mostrarPagina(paginaActual + direccion);
+    }
+    
+    document.getElementById('select-all')?.addEventListener('change', function(e){
+        const rows = document.querySelectorAll('.alumno-row');
+        rows.forEach(row => {
+            if (row.style.display !== 'none') {
+                const cb = row.querySelector('.alumno-check');
+                if (cb) {
+                    cb.checked = e.target.checked;
+                    actualizarBotonesUI(cb);
+                }
+            }
+        });
+    });
+
+    function guardarAsistenciaManual(courseId){
+        if(!confirm('¿Deseas guardar esta asistencia en el historial?')) return;
+        
+        // Primero, recopilar todos los estados actuales de la UI
+        const rows = document.querySelectorAll('tr[data-user-id]');
+        const estadosActuales = [];
+        
+        rows.forEach(row => {
+            const userId = row.getAttribute('data-user-id');
+            const badge = row.querySelector('.badge-status');
+            const estado = badge ? badge.innerText.trim() : 'Ausente';
+            estadosActuales.push({ user_id: userId, state: estado });
+        });
+        
+        // Primero guardar los estados en la tabla Asistencia
+        fetch('/auth/bulk_attendance', { 
+            method: 'POST', 
+            headers: {'Content-Type':'application/json'}, 
+            body: JSON.stringify({ course_id: courseId, attendance: estadosActuales }) 
+        })
+        .then(r => r.json())
+        .then(data => {
+            if(data.message) {
+                // Ahora sí guardar en el historial
+                return fetch('/auth/guardar_historial', { 
+                    method: 'POST', 
+                    headers: {'Content-Type':'application/json'}, 
+                    body: JSON.stringify({ course_id: courseId }) 
+                });
+            } else {
+                throw new Error(data.error || 'Error al guardar asistencia');
+            }
+        })
+        .then(r => r.json())
+        .then(d => { 
+            if(d.message) {
+                alert(`${d.message}\nCódigo de sesión: ${d.codigo_sesion}`);
+            } else {
+                alert('Error: '+(d.error||''));
+            }
+        })
+        .catch(err => alert('Error: ' + err.message));
+    }
+
+    function setEstado(el, nuevoEstado){
+        const row = el.closest('tr');
+        const checkbox = row.querySelector('.alumno-check');
+        const btnPresente = row.querySelector('.btn-presente');
+        const btnJustificado = row.querySelector('.btn-justificado');
+        const btnAusente = row.querySelector('.btn-ausente');
+        const badge = row.querySelector('.badge-status');
+
+        // Update checkbox state
+        if(checkbox) checkbox.checked = (nuevoEstado === 'Presente');
+
+        // Update UI classes
+        if(btnPresente && btnJustificado && btnAusente){
+            btnPresente.classList.add('opacity-20');
+            btnJustificado.classList.add('opacity-20');
+            btnAusente.classList.add('opacity-20');
+            
+            if(nuevoEstado === 'Presente'){
+                btnPresente.classList.remove('opacity-20');
+            } else if(nuevoEstado === 'Justificado'){
+                btnJustificado.classList.remove('opacity-20');
+            } else {
+                btnAusente.classList.remove('opacity-20');
+            }
+        }
+
+        if(badge) badge.innerText = nuevoEstado;
+        actualizarContadores();
+    }
+
+    function actualizarBotonesUI(checkbox){
+        const estado = checkbox.checked ? 'Presente' : 'Ausente';
+        // find a button element to delegate
+        const row = checkbox.closest('tr');
+        if(!row) return;
+        const el = row.querySelector('.btn-presente') || checkbox;
+        setEstado(el, estado);
+    }
+
+    function actualizarContadores(){
+        const total = document.querySelectorAll('.alumno-check').length;
+        const presentes = document.querySelectorAll('.alumno-check:checked').length;
+        
+        // Contar justificados desde los badges
+        let countJustificados = 0;
+        document.querySelectorAll('.badge-status').forEach(badge => {
+            if(badge.innerText === 'Justificado') countJustificados++;
+        });
+        
+        const counters = document.querySelectorAll('.text-xl.font-bold.text-white');
+        if(counters && counters.length >= 4){
+            counters[1].innerText = presentes;
+            counters[2].innerText = countJustificados;
+            counters[3].innerText = total - presentes - countJustificados;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function(){
+        // initialize UI based on current state from badges
+        document.querySelectorAll('tr[data-user-id]').forEach(row => {
+            const badge = row.querySelector('.badge-status');
+            const estado = badge ? badge.innerText.trim() : 'Ausente';
+            const btnPresente = row.querySelector('.btn-presente');
+            const btnJustificado = row.querySelector('.btn-justificado');
+            const btnAusente = row.querySelector('.btn-ausente');
+            const checkbox = row.querySelector('.alumno-check');
+            
+            // Set checkbox based on state
+            if(checkbox) checkbox.checked = (estado === 'Presente');
+            
+            // Set button opacity
+            if(btnPresente && btnJustificado && btnAusente){
+                btnPresente.classList.add('opacity-20');
+                btnJustificado.classList.add('opacity-20');
+                btnAusente.classList.add('opacity-20');
+                
+                if(estado === 'Presente'){
+                    btnPresente.classList.remove('opacity-20');
+                } else if(estado === 'Justificado'){
+                    btnJustificado.classList.remove('opacity-20');
+                } else {
+                    btnAusente.classList.remove('opacity-20');
+                }
+            }
+        });
+        actualizarContadores();
+        mostrarPagina(1);
+    });
+
+    function resolverJustificativo(justificativoId, alumnoId, nuevoEstado) {
+        if (!confirm(`¿Estás seguro de marcar este justificativo como ${nuevoEstado}?`)) return;
+
+        fetch(`/auth/resolver_justificativo/${justificativoId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ estado: nuevoEstado })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.message) {
+                const card = document.getElementById(`justificativo-${justificativoId}`);
+                card.style.opacity = '0';
+                setTimeout(() => card.remove(), 300);
+
+                if (nuevoEstado === 'Aceptado') {
+                    const row = document.querySelector(`tr[data-user-id="${alumnoId}"]`);
+                    if (row) {
+                        const btnJustificado = row.querySelector('.btn-justificado');
+                        if (btnJustificado) {
+                            setEstado(btnJustificado, 'Justificado');
+                        }
+                    }
+                }
+                actualizarContadores();
+                alert(data.message);
+            } else {
+                alert('Error: ' + (data.error || ''));
+            }
+        })
+        .catch(() => alert('Error de conexión'));
+    }
+    </script>
+
+</body>
+
+</html>

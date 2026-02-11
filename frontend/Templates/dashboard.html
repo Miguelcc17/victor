@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<!-- Dashboard template: server-flask/Templates/dashboard.html -->
 <html class="light dark" lang="es">
-<!-- ========================= HEAD ========================= -->
+
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Dashboard de Estudiante - Asistencia Semanal</title>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<!-- Tailwind config / Theme (JS) -->
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Dashboard de Estudiante - Asistencia Semanal</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/imgs/Leon1.png') }}" />
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&amp;display=swap" rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <script>
         tailwind.config = {
             darkMode: "class",
@@ -33,245 +34,550 @@
             }
         };
     </script>
-</head>
-<!-- Inline styles / helpers -->
-<style>
+    <style>
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
         }
+
         .material-symbols-outlined.fill {
             font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }.no-scrollbar::-webkit-scrollbar {
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
+
         .no-scrollbar {
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 1; }
+            50% { transform: scale(1); opacity: 0.7; }
+            100% { transform: scale(0.95); opacity: 1; }
+        }
+        
+        .pulse-ring {
+            animation: pulse-ring 2s ease-in-out infinite;
+        }
     </style>
 </head>
-</head>
-<body class="font-display bg-background-light dark:bg-background-dark text-gray-800 dark:text-gray-200">
-<div class="flex min-h-screen">
-<aside class="w-20 lg:w-64 flex-shrink-0 bg-white dark:bg-background-dark dark:border-r dark:border-gray-800 flex flex-col transition-all duration-300">
-<div class="p-4 border-b border-gray-200 dark:border-gray-800">
-<div class="flex items-center gap-3 justify-center lg:justify-start">
-<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 border-2 border-primary/20" data-alt="Student avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDXZwrelUU4o0ezC4rX09HJbt_hIb6-rcBz5Udce1GI8lo6RM8f_MfcZdcsKguK771m8v_utchNTXAwCtfezho-wDX7BOFvaQlglb_uS6YLvOVGqVaWywY4SYEiYO2apYiqH7vOovmULU31MvqPLwQ8A4p9_gPHaM_NnhE7gKAsRSnn9WAJBj55zxiwXWSJti6Qqt3CKewEmXCRaqHQqgrLvjiMJ6XEfv8t_auvrLjaU7ekECNPiD5P6oPFps1HyjKJQI7qaznfSGw");'></div>
-<div class="hidden lg:flex flex-col">
-<h1 class="text-gray-900 dark:text-white text-base font-medium leading-normal">Alex Morgan</h1>
-<p class="text-gray-500 dark:text-gray-400 text-xs font-normal leading-normal">Ing. de Software</p>
-</div>
-</div>
-</div>
-<nav class="flex-1 px-2 py-4 space-y-1">
-<a class="flex items-center gap-3 px-3 py-2 rounded-lg bg-primary/10 text-primary dark:bg-primary/20" href="#">
-<span class="material-symbols-outlined fill">calendar_month</span>
-<span class="hidden lg:inline text-sm font-medium">Mi Horario</span>
-</a>
-<a class="flex items-center gap-3 px-3 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg" href="#">
-<span class="material-symbols-outlined">school</span>
-<span class="hidden lg:inline text-sm font-medium">Mis Materias</span>
-</a>
-<a class="flex items-center gap-3 px-3 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg" href="#">
-<span class="material-symbols-outlined">assignment</span>
-<span class="hidden lg:inline text-sm font-medium">Calificaciones</span>
-</a>
-<a class="flex items-center gap-3 px-3 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg" href="#">
-<span class="material-symbols-outlined">history</span>
-<span class="hidden lg:inline text-sm font-medium">Historial</span>
-</a>
-</nav>
-<div class="px-2 py-4 mt-auto border-t border-gray-200 dark:border-gray-800">
-<a class="flex items-center gap-3 px-3 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg" href="#">
-<span class="material-symbols-outlined">settings</span>
-<span class="hidden lg:inline text-sm font-medium">Configuración</span>
-</a>
-<a class="flex items-center gap-3 px-3 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg mt-1" href="#">
-<span class="material-symbols-outlined">logout</span>
-<span class="hidden lg:inline text-sm font-medium">Cerrar Sesión</span>
-</a>
-</div>
-</aside>
-<main class="flex-1 p-4 lg:p-8 overflow-x-hidden">
-<div class="max-w-7xl mx-auto h-full flex flex-col">
-<header class="flex flex-wrap justify-between items-center gap-4 mb-8">
-<div>
-<h2 class="text-sm font-semibold text-primary uppercase tracking-wider mb-1">Semana 12 • 21 Oct - 27 Oct</h2>
-<h1 class="text-3xl font-bold text-gray-900 dark:text-white tracking-tight">Asistencia Semanal</h1>
-</div>
-<div class="flex items-center gap-3">
-<div class="hidden sm:block text-right">
-<p class="text-sm font-medium text-gray-900 dark:text-white">Jueves, 24 de Octubre</p>
-<p class="text-xs text-gray-500 dark:text-gray-400">10:42 AM</p>
-</div>
-<button class="p-2 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-500 hover:text-primary transition-colors">
-<span class="material-symbols-outlined">notifications</span>
-</button>
-</div>
-</header>
-<div class="flex-1 overflow-x-auto pb-4">
-<div class="min-w-[1000px] grid grid-cols-5 gap-4">
-<div class="flex flex-col gap-3">
-<div class="text-center py-2 border-b-2 border-gray-200 dark:border-gray-800 mb-2">
-<span class="block text-xs text-gray-500 dark:text-gray-400 uppercase font-bold">Lunes</span>
-<span class="block text-lg font-semibold text-gray-400 dark:text-gray-600">21</span>
-</div>
-<div class="bg-white dark:bg-gray-900/40 border border-gray-200 dark:border-gray-800 rounded-xl p-4 opacity-60">
-<div class="flex justify-between items-start mb-2">
-<span class="text-xs font-mono text-gray-500">08:00 - 10:00</span>
-<span class="material-symbols-outlined text-green-500 text-lg" title="Asistencia Registrada">check_circle</span>
-</div>
-<h3 class="text-sm font-bold text-gray-800 dark:text-gray-200 mb-1">Cálculo Diferencial</h3>
-<p class="text-xs text-gray-500">Aula 302 • Dr. Vargas</p>
-</div>
-<div class="bg-white dark:bg-gray-900/40 border border-gray-200 dark:border-gray-800 rounded-xl p-4 opacity-60">
-<div class="flex justify-between items-start mb-2">
-<span class="text-xs font-mono text-gray-500">10:30 - 12:30</span>
-<span class="material-symbols-outlined text-green-500 text-lg" title="Asistencia Registrada">check_circle</span>
-</div>
-<h3 class="text-sm font-bold text-gray-800 dark:text-gray-200 mb-1">Física I</h3>
-<p class="text-xs text-gray-500">Lab 4 • Prof. Méndez</p>
-</div>
-</div>
-<div class="flex flex-col gap-3">
-<div class="text-center py-2 border-b-2 border-gray-200 dark:border-gray-800 mb-2">
-<span class="block text-xs text-gray-500 dark:text-gray-400 uppercase font-bold">Martes</span>
-<span class="block text-lg font-semibold text-gray-400 dark:text-gray-600">22</span>
-</div>
-<div class="bg-white dark:bg-gray-900/40 border border-gray-200 dark:border-gray-800 rounded-xl p-4 opacity-60">
-<div class="flex justify-between items-start mb-2">
-<span class="text-xs font-mono text-gray-500">09:00 - 11:00</span>
-<span class="material-symbols-outlined text-red-400 text-lg" title="Falta">cancel</span>
-</div>
-<h3 class="text-sm font-bold text-gray-800 dark:text-gray-200 mb-1">Programación II</h3>
-<p class="text-xs text-gray-500">Aula Virtual</p>
-</div>
-</div>
-<div class="flex flex-col gap-3">
-<div class="text-center py-2 border-b-2 border-gray-200 dark:border-gray-800 mb-2">
-<span class="block text-xs text-gray-500 dark:text-gray-400 uppercase font-bold">Miércoles</span>
-<span class="block text-lg font-semibold text-gray-400 dark:text-gray-600">23</span>
-</div>
-<div class="bg-white dark:bg-gray-900/40 border border-gray-200 dark:border-gray-800 rounded-xl p-4 opacity-60">
-<div class="flex justify-between items-start mb-2">
-<span class="text-xs font-mono text-gray-500">14:00 - 16:00</span>
-<span class="material-symbols-outlined text-green-500 text-lg" title="Asistencia Registrada">check_circle</span>
-</div>
-<h3 class="text-sm font-bold text-gray-800 dark:text-gray-200 mb-1">Ética Profesional</h3>
-<p class="text-xs text-gray-500">Aula 105 • Lic. Soto</p>
-</div>
-</div>
-<div class="flex flex-col gap-3 relative">
-<div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded-full z-10">HOY</div>
-<div class="text-center py-2 border-b-2 border-primary mb-2 bg-primary/5 rounded-t-lg -mx-1">
-<span class="block text-xs text-primary uppercase font-bold">Jueves</span>
-<span class="block text-lg font-bold text-gray-900 dark:text-white">24</span>
-</div>
-<div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-4">
-<div class="flex justify-between items-start mb-2">
-<span class="text-xs font-mono text-gray-500">08:00 - 10:00</span>
-<span class="inline-flex items-center rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5 text-[10px] font-medium text-gray-600 dark:text-gray-400">Finalizada</span>
-</div>
-<h3 class="text-sm font-bold text-gray-900 dark:text-white mb-1">Inglés Técnico</h3>
-<p class="text-xs text-gray-500">Lab Idiomas</p>
-</div>
-<div class="relative bg-white dark:bg-gray-900 border-2 border-primary rounded-xl p-5 shadow-lg shadow-primary/10 transform scale-105 transition-transform z-10">
-<div class="absolute top-0 right-0 -mt-2 -mr-2 flex h-4 w-4">
-<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-<span class="relative inline-flex rounded-full h-4 w-4 bg-primary"></span>
-</div>
-<div class="flex justify-between items-center mb-3">
-<span class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
-                                        En Curso
-                                    </span>
-<span class="text-xs font-bold font-mono text-gray-900 dark:text-white">10:00 - 12:00</span>
-</div>
-<h3 class="text-base font-bold text-gray-900 dark:text-white mb-1">Arquitectura de Software</h3>
-<div class="flex items-center gap-2 mb-4 text-xs text-gray-500 dark:text-gray-400">
-<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span> Aula 404</span>
-<span class="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-600"></span>
-<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">person</span> Ing. Fernando Ruiz</span>
-</div>
-<div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 mb-4 border border-gray-100 dark:border-gray-700/50">
-<p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
-<span class="font-semibold block mb-1">Tema de hoy:</span>
-                                        Patrones de diseño (Singleton, Factory) y microservicios.
-                                    </p>
-</div>
-<button class="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-primary text-white text-sm font-bold shadow-md hover:bg-primary/90 transition-all hover:scale-[1.02] active:scale-[0.98]">
-<span class="material-symbols-outlined text-lg">touch_app</span>
-<span>Registrar Asistencia</span>
-</button>
-<p class="text-[10px] text-center text-gray-400 mt-2">Disponible hasta las 11:45 AM</p>
-</div>
-<div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-4 opacity-75 border-dashed">
-<div class="flex justify-between items-start mb-2">
-<span class="text-xs font-mono text-gray-500">14:00 - 16:00</span>
-<span class="material-symbols-outlined text-gray-400 text-lg">schedule</span>
-</div>
-<h3 class="text-sm font-bold text-gray-900 dark:text-white mb-1">Base de Datos II</h3>
-<p class="text-xs text-gray-500">Lab 2 • Dra. Silva</p>
-<button class="mt-3 w-full py-1.5 rounded border border-gray-200 dark:border-gray-700 text-xs text-gray-400 cursor-not-allowed bg-gray-50 dark:bg-gray-800" disabled="">
-                                    Fuera de horario
-                                </button>
-</div>
-</div>
-<div class="flex flex-col gap-3">
-<div class="text-center py-2 border-b-2 border-gray-200 dark:border-gray-800 mb-2">
-<span class="block text-xs text-gray-500 dark:text-gray-400 uppercase font-bold">Viernes</span>
-<span class="block text-lg font-semibold text-gray-900 dark:text-white">25</span>
-</div>
-<div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-4 hover:border-primary/50 transition-colors group cursor-pointer">
-<div class="flex justify-between items-start mb-2">
-<span class="text-xs font-mono text-gray-500">08:00 - 11:00</span>
-<span class="material-symbols-outlined text-gray-400 group-hover:text-primary transition-colors text-lg">lock</span>
-</div>
-<h3 class="text-sm font-bold text-gray-900 dark:text-white mb-1">Redes de Computadoras</h3>
-<p class="text-xs text-gray-500">Lab Redes Cisco</p>
-</div>
-<div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-4 hover:border-primary/50 transition-colors group cursor-pointer">
-<div class="flex justify-between items-start mb-2">
-<span class="text-xs font-mono text-gray-500">11:00 - 13:00</span>
-<span class="material-symbols-outlined text-gray-400 group-hover:text-primary transition-colors text-lg">lock</span>
-</div>
-<h3 class="text-sm font-bold text-gray-900 dark:text-white mb-1">Seminario de Investigación</h3>
-<p class="text-xs text-gray-500">Auditorio B</p>
-</div>
-</div>
-</div>
-</div>
-<div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-800 grid grid-cols-1 md:grid-cols-3 gap-4">
-<div class="flex items-center gap-4 bg-white dark:bg-gray-900/50 p-4 rounded-xl border border-gray-100 dark:border-gray-800">
-<div class="size-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
-<span class="material-symbols-outlined">percent</span>
-</div>
-<div>
-<p class="text-xs text-gray-500 dark:text-gray-400">Asistencia esta semana</p>
-<p class="text-lg font-bold text-gray-900 dark:text-white">92%</p>
-</div>
-</div>
-<div class="flex items-center gap-4 bg-white dark:bg-gray-900/50 p-4 rounded-xl border border-gray-100 dark:border-gray-800">
-<div class="size-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center text-green-600 dark:text-green-400">
-<span class="material-symbols-outlined">check_circle</span>
-</div>
-<div>
-<p class="text-xs text-gray-500 dark:text-gray-400">Clases Asistidas</p>
-<p class="text-lg font-bold text-gray-900 dark:text-white">11 / 12</p>
-</div>
-</div>
-<div class="flex items-center gap-4 bg-white dark:bg-gray-900/50 p-4 rounded-xl border border-gray-100 dark:border-gray-800">
-<div class="size-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
-<span class="material-symbols-outlined">event_available</span>
-</div>
-<div>
-<p class="text-xs text-gray-500 dark:text-gray-400">Próxima Evaluación</p>
-<p class="text-sm font-bold text-gray-900 dark:text-white">Lun 28, Cálculo</p>
-</div>
-</div>
-</div>
-</div>
-</main>
-</div>
 
-</body></html>
+<body class="font-display bg-background-light dark:bg-background-dark text-gray-800 dark:text-gray-200">
+    <div class="flex min-h-screen">
+        <aside
+            class="w-20 lg:w-64 flex-shrink-0 bg-white dark:bg-background-dark dark:border-r dark:border-gray-800 flex flex-col transition-all duration-300">
+            <div class="p-4 border-b border-gray-200 dark:border-gray-800">
+                <div class="flex items-center gap-3 justify-center lg:justify-start">
+                    <div class="size-10 rounded-full bg-primary/20 flex items-center justify-center text-primary text-sm font-bold border-2 border-primary/20">
+                        {{ user.primer_nombre[0] }}{{ user.primer_apellido[0] }}
+                    </div>
+                    <div class="hidden lg:flex flex-col">
+                        <h1 class="text-gray-900 dark:text-white text-base font-medium leading-normal">
+                            {{ user.primer_nombre }} {{ user.primer_apellido }}
+                        </h1>
+                        <p class="text-gray-500 dark:text-gray-400 text-xs font-normal leading-normal">
+                            {% if user.role == 'teacher' %}
+                                Profesor
+                            {% elif user.es_comandante %}
+                                Comandante
+                            {% else %}
+                                {{ user.career if user.career else '' }}
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <nav class="flex-1 px-2 py-4 space-y-1">
+                <a class="flex items-center gap-3 px-3 py-2 rounded-lg bg-primary/10 text-primary dark:bg-primary/20"
+                    href="#">
+                    <span class="material-symbols-outlined fill">calendar_month</span>
+                    <span class="hidden lg:inline text-sm font-medium">Mi Horario</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
+                    href="{{ url_for('front.historial_alumno') }}">
+                    <span class="material-symbols-outlined">history</span>
+                    <span class="hidden lg:inline text-sm font-medium">Historial</span>
+                </a>
+            </nav>
+            <div class="px-2 py-4 mt-auto border-t border-gray-200 dark:border-gray-800">
+                <a class="flex items-center gap-3 px-3 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
+                    href="{{ url_for('front.configuracion') }}">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="hidden lg:inline text-sm font-medium">Configuración</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg mt-1"
+                    href="{{ url_for('auth.logout') }}">
+                    <span class="material-symbols-outlined">logout</span>
+                    <span class="hidden lg:inline text-sm font-medium">Cerrar Sesión</span>
+                </a>
+            </div>
+        </aside>
+        <main class="flex-1 p-4 lg:p-8 overflow-x-hidden">
+            <div class="max-w-7xl mx-auto h-full flex flex-col">
+                <header class="flex flex-wrap justify-between items-center gap-4 mb-8">
+                    <div class="mb-8">
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Hola, {{ user.primer_nombre }}! 👋</h1>
+                        <p class="text-gray-500 dark:text-gray-400">
+                            {% if user.role == 'teacher' %}
+                                Profesor
+                            {% elif user.es_comandante %}
+                                Comandante de Curso - {{ user.career if user.career else '' }}
+                            {% else %}
+                                Estudiante{% if user.career %} de {{ user.career }}{% endif %}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="hidden sm:block text-right">
+                            <p id="current-date" class="text-sm font-medium text-gray-900 dark:text-white"></p>
+                            <p id="current-time" class="text-xs text-gray-500 dark:text-gray-400"></p>
+                        </div>
+                        <button id="notification-btn"
+                            class="p-2 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-500 hover:text-primary transition-colors relative"
+                            onclick="toggleNotifications()">
+                            <span class="material-symbols-outlined">notifications</span>
+                            <span id="notification-indicator" class="hidden absolute top-0 right-0 w-2 h-2 bg-primary rounded-full"></span>
+                        </button>
+                    </div>
+                </header>
+                <div class="flex-1 overflow-x-auto pb-4">
+                    <div class="min-w-[1000px] grid grid-cols-5 gap-4">
+                        {% for d in range(1,6) %}
+                        <div class="flex flex-col gap-3 {% if d == today_index %}relative{% endif %}">
+                            {% if d == today_index %}
+                            <div
+                                class="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded-full z-10 uppercase tracking-tighter">
+                                Hoy</div>
+                            {% endif %}
+                            <div
+                                class="text-center py-2 border-b-2 {% if d == today_index %}border-primary mb-2 bg-primary/5 rounded-t-lg -mx-1{% else %}border-gray-200 dark:border-gray-800 mb-2{% endif %}">
+                                <span
+                                    class="block text-xs {% if d == today_index %}text-primary{% else %}text-gray-500 dark:text-gray-400{% endif %} uppercase font-bold">{{
+                                    days_names[d] }}</span>
+                                <span
+                                    class="block text-lg font-semibold {% if d == today_index %}text-gray-900 dark:text-white{% else %}text-gray-400 dark:text-gray-600{% endif %}">{{
+                                    week_dates[d] }}</span>
+                            </div>
+
+                            {% set day_courses = schedule.get(d, []) %}
+                            {% if day_courses %}
+                            {% for c in day_courses %}
+                            <div class="glass-panel p-4 space-y-3 relative {% if c.can_mark %}border-2 border-primary shadow-lg shadow-primary/20{% else %}border border-gray-300 dark:border-gray-700{% endif %} rounded-xl" 
+                                 data-course-day="{{ c.dia }}" 
+                                 data-start-time="{{ c.start_time }}" 
+                                 data-end-time="{{ c.end_time }}" 
+                                 data-course-name="{{ c.name }}"
+                                 data-notified="false">
+                                {% if c.can_mark %}
+                                <span class="absolute -top-2 -right-2 w-4 h-4 bg-primary rounded-full pulse-ring"></span>
+                                {% endif %}
+                                <div class="flex justify-between items-start">
+                                    <span class="text-[10px] font-mono text-gray-500">{{ c.start_time }} - {{ c.end_time }}</span>
+                                    {% if user.role == 'teacher' or (user.role == 'student' and user.es_comandante) %}
+                                    <button onclick="editarAula({{ c.id }}, '{{ c.aula or '' }}')" class="text-gray-400 hover:text-primary transition-colors">
+                                        <span class="material-symbols-outlined text-lg">edit_location</span>
+                                    </button>
+                                    {% elif c.get('aula') %}
+                                    <span class="material-symbols-outlined text-primary text-lg">location_on</span>
+                                    {% endif %}
+                                </div>
+                                <h4 class="text-xs font-bold text-gray-900 dark:text-white">{{ c.name }}</h4>
+                                <p id="aula-{{ c.id }}" class="text-[11px] text-gray-500 mt-1 flex items-center gap-1">
+                                    {% if c.get('aula') %}
+                                    <span class="material-symbols-outlined text-[14px]">location_on</span>
+                                    Aula: {{ c.aula }}
+                                    {% else %}
+                                    <span class="material-symbols-outlined text-[14px]">location_off</span>
+                                    Sin aula asignada
+                                    {% endif %}
+                                </p>
+                                {% if c.can_mark %}
+                                <div class="mt-2">
+                                    {% if user.role == 'teacher' or (user.role == 'student' and user.es_comandante) %}
+                                    <div class="flex flex-col gap-3 mt-4">
+                                        <button onclick="generarCodigo({{ c.id }}, this)" 
+                                                class="w-full py-3 px-4 rounded-xl bg-primary text-background-dark font-bold text-sm hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/20">
+                                            <span class="material-symbols-outlined text-sm">key</span>
+                                            Generar Código
+                                        </button>
+
+                                        <a href="{{ url_for('front.ver_asistencia', course_id=c.id) }}" 
+                                           class="w-full py-2 px-4 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 text-[11px] font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors flex items-center justify-center gap-2">
+                                            <span class="material-symbols-outlined text-sm">group</span>
+                                            Control de Alumnos
+                                        </a>
+                                        
+                                        <a href="{{ url_for('front.ver_historial', course_id=c.id) }}" 
+                                           class="w-full py-2 px-4 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 text-[11px] font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors flex items-center justify-center gap-2">
+                                            <span class="material-symbols-outlined text-sm">history</span>
+                                            Ver Historial
+                                        </a>
+
+                                        <div id="container-code-{{ c.id }}" class="hidden mt-2 p-3 rounded-xl bg-[#121C1F] border border-primary/30 animate-in fade-in zoom-in duration-300">
+                                            <p class="text-[10px] text-primary uppercase font-bold text-center mb-1">Código de Sesión</p>
+                                            <div class="flex items-center justify-between bg-black/20 rounded-lg p-2 border border-white/5">
+                                                <span id="display-code-{{ c.id }}" class="text-xl font-mono font-bold text-white tracking-[0.3em] ml-2">------</span>
+                                                <button onclick="copyToClipboard('{{ c.id }}')" class="p-2 text-gray-400 hover:text-primary transition-colors">
+                                                    <span class="material-symbols-outlined text-sm">content_copy</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% elif user.role == 'student' %}
+                                    <div class="flex flex-col gap-3 mt-4">
+                                        <div class="space-y-1">
+                                            <label for="code-{{ c.id }}" class="text-[10px] uppercase tracking-wider text-gray-500 font-bold ml-1">
+                                                Código de Clase
+                                            </label>
+                                            <input 
+                                                id="code-{{ c.id }}" 
+                                                type="text" 
+                                                maxlength="6" 
+                                                placeholder="000000" 
+                                                class="w-full px-4 py-3 rounded-xl border-none bg-[#121C1F] text-gray-400 placeholder:text-gray-600 focus:ring-2 focus:ring-primary/50 transition-all text-center font-mono text-lg tracking-[0.2em]" 
+                                            />
+                                        </div>
+                                        <button 
+                                            onclick="enviarAsistencia({{ c.id }}, this)" 
+                                            class="w-full py-3 px-4 rounded-xl bg-primary text-background-dark font-bold text-sm hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
+                                        >
+                                            <span class="material-symbols-outlined text-sm">verified_user</span>
+                                            Validar Asistencia
+                                        </button>
+                                        <a 
+                                            href="{{ url_for('front.cargar_justificativo') }}" 
+                                            class="w-full py-2 px-4 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 text-[11px] font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors flex items-center justify-center gap-2"
+                                        >
+                                            <span class="material-symbols-outlined text-sm">description</span>
+                                            Cargar Justificativo
+                                        </a>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div
+                                class="border-2 border-dashed border-gray-200 dark:border-gray-800 rounded-xl p-8 flex items-center justify-center">
+                                <span class="text-xs text-gray-400 text-center uppercase tracking-widest font-medium">No
+                                    tienes materias este día</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div
+                    class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-800 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div
+                        class="flex items-center gap-4 bg-white dark:bg-gray-900/50 p-4 rounded-xl border border-gray-100 dark:border-gray-800">
+                        <div class="size-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined">book</span>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Materias Inscritas</p>
+                            <p class="text-lg font-bold text-gray-900 dark:text-white">{{ course_count }}</p>
+                        </div>
+                    </div>
+                    <div
+                        class="flex items-center gap-4 bg-white dark:bg-gray-900/50 p-4 rounded-xl border border-gray-100 dark:border-gray-800">
+                        <div
+                            class="size-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center text-green-600 dark:text-green-400">
+                            <span class="material-symbols-outlined">check_circle</span>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Clases Asistidas</p>
+                            <p class="text-lg font-bold text-gray-900 dark:text-white">{{ attended_count }} / {{ total_classes }}</p>
+                        </div>
+                    
+            </div>
+        </main>
+    </div>
+
+</body>
+
+</html>
+
+<script>
+// Actualizar fecha y hora en tiempo real
+function actualizarFechaHora() {
+    const now = new Date();
+    const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    
+    const diaSemana = dias[now.getDay()];
+    const dia = now.getDate();
+    const mes = meses[now.getMonth()];
+    
+    let horas = now.getHours();
+    const minutos = now.getMinutes().toString().padStart(2, '0');
+    const ampm = horas >= 12 ? 'PM' : 'AM';
+    horas = horas % 12 || 12;
+    
+    const fechaElement = document.getElementById('current-date');
+    const horaElement = document.getElementById('current-time');
+    
+    if (fechaElement) fechaElement.textContent = `${diaSemana}, ${dia} de ${mes}`;
+    if (horaElement) horaElement.textContent = `${horas}:${minutos} ${ampm}`;
+}
+
+function registrarAsistencia(courseId, btn){
+    if(btn) btn.disabled = true;
+    fetch('/auth/marcar_asistencia', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ course_id: courseId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.message) {
+            alert("¡Asistencia confirmada!");
+            if(btn) btn.innerText = 'Registrado';
+        } else {
+            alert("Error: " + (data.error || 'Respuesta inesperada'));
+            if(btn) btn.disabled = false;
+        }
+    })
+    .catch(err => {
+        alert('Error de red');
+        if(btn) btn.disabled = false;
+    });
+}
+
+function generarCodigo(courseId, btn) {
+    if(btn) {
+        btn.classList.add('opacity-50', 'pointer-events-none');
+        btn.innerHTML = '<span class="animate-spin material-symbols-outlined text-sm">sync</span> Generando...';
+    }
+
+    fetch(`/auth/generate_code/${courseId}`, { method: 'POST' })
+    .then(r => r.json())
+    .then(data => {
+        if(data.code) {
+            const container = document.getElementById('container-code-' + courseId);
+            const display = document.getElementById('display-code-' + courseId);
+            
+            if(container && display) {
+                container.classList.remove('hidden');
+                display.innerText = data.code;
+            }
+            
+            if(btn) {
+                btn.classList.remove('opacity-50', 'pointer-events-none');
+                btn.innerHTML = '<span class="material-symbols-outlined text-sm">key</span> Código Generado';
+                btn.classList.replace('bg-primary', 'bg-gray-500');
+            }
+        } else {
+            alert('Error: ' + (data.error || ''));
+            if(btn) {
+                btn.classList.remove('opacity-50', 'pointer-events-none');
+                btn.innerHTML = '<span class="material-symbols-outlined text-sm">key</span> Generar Código';
+            }
+        }
+    }).catch(() => { 
+        alert('Error de red');
+        if(btn) {
+            btn.classList.remove('opacity-50', 'pointer-events-none');
+            btn.innerHTML = '<span class="material-symbols-outlined text-sm">key</span> Generar Código';
+        }
+    });
+}
+
+function copyToClipboard(id) {
+    const text = document.getElementById('display-code-' + id).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+        alert('Código copiado: ' + text);
+    });
+}
+
+function enviarAsistencia(courseId, btn){
+    const input = document.getElementById('code-' + courseId);
+    const code = input ? input.value.trim() : '';
+    if(!code){ alert('Ingresa el código'); return }
+    if(btn) btn.disabled = true;
+    fetch('/auth/submit_attendance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ course_id: courseId, code: code })
+    }).then(r => r.json())
+    .then(data => {
+        if(data.message){ alert('Asistencia registrada'); if(btn) btn.innerText='Registrado'; }
+        else { alert('Error: ' + (data.error || '')); if(btn) btn.disabled=false; }
+    }).catch(()=>{ alert('Error de red'); if(btn) btn.disabled=false; });
+}
+
+function guardarAsistenciaManual(courseId){
+    const rows = document.querySelectorAll(`#table-${courseId} tr`);
+    const attendance = [];
+    rows.forEach(row => {
+        const check = row.querySelector('.check-attendance');
+        if(!check) return;
+        attendance.push({ user_id: check.getAttribute('data-user-id'), state: check.checked ? 'Presente' : 'Ausente' });
+    });
+
+    fetch('/auth/bulk_attendance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ course_id: courseId, attendance: attendance })
+    })
+    .then(r => r.json())
+    .then(data => { if(data.message) alert(data.message); else alert('Error: ' + (data.error || '')) })
+    .catch(()=> alert('Error de red'));
+}
+
+// Sistema de notificaciones
+let notificationPermission = false;
+let notificationsEnabled = localStorage.getItem('notificationsEnabled') === 'true';
+
+function toggleNotifications() {
+    const btn = document.getElementById('notification-btn');
+    const indicator = document.getElementById('notification-indicator');
+    
+    if (!notificationsEnabled) {
+        if ('Notification' in window) {
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    notificationPermission = true;
+                    notificationsEnabled = true;
+                    localStorage.setItem('notificationsEnabled', 'true');
+                    btn.classList.add('text-primary');
+                    btn.classList.remove('text-gray-500');
+                    indicator.classList.remove('hidden');
+                    alert('Notificaciones activadas');
+                } else {
+                    alert('Permiso de notificaciones denegado');
+                }
+            });
+        } else {
+            alert('Tu navegador no soporta notificaciones');
+        }
+    } else {
+        notificationsEnabled = false;
+        notificationPermission = false;
+        localStorage.setItem('notificationsEnabled', 'false');
+        btn.classList.remove('text-primary');
+        btn.classList.add('text-gray-500');
+        indicator.classList.add('hidden');
+        alert('Notificaciones desactivadas');
+    }
+}
+
+function solicitarPermisoNotificaciones() {
+    if ('Notification' in window && Notification.permission === 'granted') {
+        notificationPermission = true;
+        if (notificationsEnabled) {
+            const btn = document.getElementById('notification-btn');
+            const indicator = document.getElementById('notification-indicator');
+            if (btn && indicator) {
+                btn.classList.add('text-primary');
+                btn.classList.remove('text-gray-500');
+                indicator.classList.remove('hidden');
+            }
+        }
+    }
+}
+
+function verificarClasesActivas() {
+    if (!notificationsEnabled || !notificationPermission) return;
+    
+    const now = new Date();
+    const currentDay = now.getDay() === 0 ? 7 : now.getDay(); // 1=Lunes, 7=Domingo
+    const currentTime = now.getHours() * 60 + now.getMinutes();
+    
+    document.querySelectorAll('[data-course-day]').forEach(card => {
+        const courseDay = parseInt(card.getAttribute('data-course-day'));
+        const startTime = card.getAttribute('data-start-time');
+        const endTime = card.getAttribute('data-end-time');
+        const courseName = card.getAttribute('data-course-name');
+        const notified = card.getAttribute('data-notified');
+        
+        if (courseDay === currentDay && startTime && endTime) {
+            const [startH, startM] = startTime.split(':').map(Number);
+            const [endH, endM] = endTime.split(':').map(Number);
+            const startMinutes = startH * 60 + startM;
+            const endMinutes = endH * 60 + endM;
+            
+            // Notificar cuando comienza la clase (dentro de los primeros 5 minutos)
+            if (currentTime >= startMinutes && currentTime <= startMinutes + 5 && notified !== 'true') {
+                if (notificationPermission) {
+                    new Notification('¡Ya comenzó la clase!', {
+                        body: `${courseName} - Ve a marcar tu asistencia`,
+                        icon: '/static/assets/imgs/Leon1.png',
+                        tag: 'class-start-' + courseName
+                    });
+                }
+                // Mostrar alerta en pantalla también
+                mostrarAlertaClase(courseName);
+                card.setAttribute('data-notified', 'true');
+            }
+            
+            // Resetear notificación cuando termine la clase
+            if (currentTime > endMinutes) {
+                card.setAttribute('data-notified', 'false');
+            }
+        }
+    });
+}
+
+function mostrarAlertaClase(courseName) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = 'fixed top-4 right-4 bg-primary text-background-dark px-6 py-4 rounded-xl shadow-2xl z-50 animate-bounce';
+    alertDiv.innerHTML = `
+        <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-2xl">notifications_active</span>
+            <div>
+                <p class="font-bold">¡Ya comenzó la clase!</p>
+                <p class="text-sm">${courseName} - Ve a marcar tu asistencia</p>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(alertDiv);
+    
+    setTimeout(() => {
+        alertDiv.style.opacity = '0';
+        alertDiv.style.transition = 'opacity 0.5s';
+        setTimeout(() => alertDiv.remove(), 500);
+    }, 8000);
+}
+
+// Inicializar al cargar la página
+document.addEventListener('DOMContentLoaded', function() {
+    actualizarFechaHora();
+    setInterval(actualizarFechaHora, 1000);
+    solicitarPermisoNotificaciones();
+    verificarClasesActivas();
+    // Verificar cada minuto
+    setInterval(verificarClasesActivas, 60000);
+});
+
+function editarAula(courseId, aulaActual) {
+    const nuevoAula = prompt('Ingresa el aula:', aulaActual);
+    if (nuevoAula === null) return;
+    
+    fetch('/auth/actualizar_aula', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ course_id: courseId, aula: nuevoAula })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.message) {
+            const aulaElement = document.getElementById('aula-' + courseId);
+            if (aulaElement) {
+                if (data.aula) {
+                    aulaElement.innerHTML = '<span class="material-symbols-outlined text-[14px]">location_on</span> Aula: ' + data.aula;
+                } else {
+                    aulaElement.innerHTML = '<span class="material-symbols-outlined text-[14px]">location_off</span> Sin aula asignada';
+                }
+            }
+            alert('Aula actualizada');
+        } else {
+            alert('Error: ' + (data.error || ''));
+        }
+    })
+    .catch(() => alert('Error de red'));
+}
+</script>

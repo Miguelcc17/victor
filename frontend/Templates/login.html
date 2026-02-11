@@ -6,6 +6,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>Student Manager Login</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/imgs/Leon1.png') }}" />
     <!-- Material Symbols -->
     <link
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
@@ -25,7 +26,7 @@
         function setActionForForm(action) {
             const form = document.getElementById('auth-form');
             if (action === 'login') {
-                form.action = "{{ url_for('front.login') }}";
+                form.action = "{{ url_for('auth.login') }}";
                 form.method = "post";
                 form.submit();
             }
@@ -87,12 +88,13 @@
             </div>
             <!-- Form Section -->
             <div class="px-8 pb-10">
-                <form id="auth-form" class="flex flex-col gap-5" action="{{ url_for('front.login') }}" method="post">
+                <form id="auth-form" class="flex flex-col gap-5" action="{{ url_for('auth.login') }}" method="post">
                     {% if error %}
                     <div class="mb-4 rounded-lg px-4 py-3 text-sm text-red-800 bg-red-50 border border-red-200">
                         {{ error }}
                     </div>
                     {% endif %}
+                    <div id="login-error" class="mb-4 rounded-lg px-4 py-3 text-sm text-red-800 bg-red-50 border border-red-200" style="display:none;"></div>
                     <!-- Username Field -->
                     <div class="flex flex-col gap-2">
                         <label class="text-gray-700 dark:text-white text-sm font-medium leading-normal">Usuario</label>
@@ -113,14 +115,14 @@
                                 class="text-gray-700 dark:text-white text-sm font-medium leading-normal">Contraseña</label>
                         </div>
                         <div class="relative flex items-center">
-                            <input
+                            <input id="password-field"
                                 class="w-full h-12 rounded-lg pl-11 pr-11 text-gray-900 dark:text-white bg-gray-50 dark:bg-input-bg border border-gray-300 dark:border-input-border focus:ring-2 focus:ring-primary/50 focus:border-primary placeholder:text-gray-400 dark:placeholder:text-[#5a8069] transition-all duration-200 outline-none text-base"
                                 placeholder="••••••••" type="password" name="password" />
                             <div
                                 class="absolute left-3.5 flex items-center justify-center text-gray-400 dark:text-[#5a8069] pointer-events-none">
                                 <span class="material-symbols-outlined text-[20px]">lock</span>
                             </div>
-                            <button
+                            <button id="toggle-password"
                                 class="absolute right-3.5 flex items-center justify-center text-gray-400 dark:text-[#5a8069] hover:text-gray-600 dark:hover:text-primary transition-colors cursor-pointer"
                                 type="button">
                                 <span class="material-symbols-outlined text-[20px]">visibility_off</span>
@@ -130,7 +132,7 @@
                     <!-- Forgot Password Link -->
                     <div class="flex justify-end">
                         <a class="text-primary hover:text-primary-hover text-sm font-medium hover:underline transition-colors"
-                            href="#">
+                            href="{{ url_for('front.recuperar_page') }}">
                             ¿Olvidaste tu contraseña?
                         </a>
                     </div>
@@ -146,7 +148,7 @@
                     <p class="text-gray-500 dark:text-[#96c5a8] text-sm">
                         ¿No tienes una cuenta?
                         <a class="text-primary font-semibold hover:underline ml-1"
-                            href="{{url_for('register')}}">Registrate ahora</a>
+                            href="{{ url_for('front.register_page') }}">Registrate ahora</a>
                     </p>
                 </div>
             </div>
@@ -157,6 +159,51 @@
             style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA1J7IPWKDewRONMQyRz6VPIFn99ZeTgyy7pYM-ZECQDxTyMFOS__bCddmneLKlFjP1xhpZDNa2hp8fxP2Tg0OuSmfQ235nOpOjpOkPKFyn2qxLf0upjqpwJfKPU_GRVTIb1kM8mYvlt5XvriV6CUsQlso66nzayAlhJP7RshXbIkYnP0-SCiPd71Ax7Cx1HFLKNJOqFBB06TZnf_Bp1Qjp2W_3ZcIJBO7ldDFoTjQ2pXbDBBxsBGeOqpjJ_E149GJYljzpAUEY3cM'); background-size: cover; background-position: center;">
         </div>
     </div>
+    <script>
+        // Toggle password visibility
+        document.getElementById('toggle-password').addEventListener('click', function() {
+            const passwordField = document.getElementById('password-field');
+            const icon = this.querySelector('.material-symbols-outlined');
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                icon.textContent = 'visibility';
+            } else {
+                passwordField.type = 'password';
+                icon.textContent = 'visibility_off';
+            }
+        });
+
+        (function(){
+            const form = document.getElementById('auth-form');
+            const errorBox = document.getElementById('login-error');
+            form.addEventListener('submit', async function(e){
+                e.preventDefault();
+                errorBox.style.display = 'none';
+                const username = (form.querySelector('input[name="username"]') || {}).value || '';
+                const password = (form.querySelector('input[name="password"]') || {}).value || '';
+                try {
+                    const res = await fetch("{{ url_for('auth.login') }}", {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username: username, password: password }),
+                        credentials: 'same-origin'
+                    });
+                    const data = await res.json().catch(()=>({}));
+                    if (res.ok) {
+                        window.location.href = "{{ url_for('front.dashboard') }}";
+                    } else {
+                        const msg = data.error || data.message || 'Credenciales inválidas';
+                        errorBox.textContent = msg;
+                        errorBox.style.display = 'block';
+                    }
+                } catch (err) {
+                    console.error(err);
+                    errorBox.textContent = 'Error de red. Intenta nuevamente.';
+                    errorBox.style.display = 'block';
+                }
+            });
+        })();
+    </script>
 </body>
 
 </html>
